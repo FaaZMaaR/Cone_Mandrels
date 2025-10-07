@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Расчет конусных оправок</title>
+        <script>
+            var conus1,conus2,degHF,degFF,degHI,degFI,minH,minF,secH,secF,D,Ddu,Ddd,Lh,Lcmin,Lcmax,Dmin,Dmax,Lc,L,radio,Dmaxp,Dmin2,Dmax2,Lc2,conus
+            window.onload=function(){
+                conus1=document.getElementById("conus1")
+                conus2=document.getElementById("conus2")
+                degHF=document.getElementById("degHF")
+                degFF=document.getElementById("degFF")
+                degHI=document.getElementById("degHI")
+                degFI=document.getElementById("degFI")
+                minH=document.getElementById("minH")
+                minF=document.getElementById("minF")
+                secH=document.getElementById("secH")
+                secF=document.getElementById("secF")
+                D=document.getElementById("D")
+                Ddu=document.getElementById("Ddu")
+                Ddd=document.getElementById("Ddd")
+                LE=document.getElementById("LE")
+                LC=document.getElementById("LC")
+                LN=document.getElementById("LN")
+                LF=document.getElementById("LF")
+                Ltotal=document.getElementById("Ltotal")
+                Lcmax=document.getElementById("Lcmax")
+                Dmin=document.getElementById("Dmin")
+                Dmax=document.getElementById("Dmax")
+                Lc=document.getElementById("Lc")
+                L=document.getElementById("L")
+                Dmaxp=document.getElementById("Dmaxp")
+                radio=document.getElementsByName("radio")
+                Dmin2=document.getElementById("Dmin2")
+                Dmax2=document.getElementById("Dmax2")
+                Lc2=document.getElementById("Lc2")
+                conus=document.getElementById("conus")
+                Lopr=document.getElementById("Lopr")
+                
+                Lc.disabled=true
+                radio[2].checked=true
+
+                function setEventHandlers(obj,func){
+                    obj.onfocus=func
+                    obj.onblur=func
+                    obj.oninput=func
+                }
+
+                function calcConus(){
+                    degHF.innerText=Number(Math.atan((conus1.value*0.5)/conus2.value)*180/Math.PI).toPrecision(4)
+                    degFF.innerText=degHF.innerText*2
+                    degHI.innerText=Math.floor(degHF.innerText)
+                    degFI.innerText=Math.floor(degFF.innerText)
+                    minH.innerText=Math.floor((degHF.innerText-degHI.innerText)*60)
+                    minF.innerText=Math.floor((degFF.innerText-degFI.innerText)*60)
+                    secH.innerText=Math.floor(((degHF.innerText-degHI.innerText)*60-minH.innerText)*60)
+                    secF.innerText=Math.floor(((degFF.innerText-degFI.innerText)*60-minF.innerText)*60)
+                }
+
+                function calcLc(){
+                    var con=conus2.value/conus1.value
+                    var dop
+                    if(con<=3000){
+                        LF.innerText=15
+                        dop=0.01
+                    }
+                    else if(con<=7000){
+                        LF.innerText=25
+                        dop=0.005
+                    }
+                    else{
+                        LF.innerText=40
+                        dop=0.003
+                    }
+                    LC.innerText=((D.value*1+Ddu.value*1+0.2*(Ddu.value-Ddd.value)+dop)-(D.value*1+Ddu.value*1))*con
+                    LN.innerText=(Ddu.value-Ddd.value)*con
+                    Ltotal.innerText=LC.innerText*1+LN.innerText*1+LE.value*1+LF.innerText*1
+                    Lcmax.innerText=D.value*12
+                }
+
+                function chooseParam(){
+                    if(radio[0].checked){
+                        Dmin.disabled=true
+                        Dmax.disabled=false
+                        Lc.disabled=false
+                    }
+                    if(radio[1].checked){
+                        Dmin.disabled=false
+                        Dmax.disabled=true
+                        Lc.disabled=false
+                    }
+                    if(radio[2].checked){
+                        Dmin.disabled=false
+                        Dmax.disabled=false
+                        Lc.disabled=true
+                    }
+                }
+
+                function calcL(){
+                    Dmaxp.innerText=D.value*1+Ddu.value*1+0.2*(Ddu.value-Ddd.value)
+                    if(radio[0].checked){
+                        Dmin.value=Dmax.value-((0.5*conus1.value/conus2.value)*Lc.value)*2
+                    }
+                    if(radio[1].checked){
+                        Dmax.value=Dmin.value+((0.5*conus1.value/conus2.value)*Lc.value)*2
+                    }
+                    if(radio[2].checked){
+                        Lc.value=((Dmax.value-Dmin.value)/2)/(0.5*conus1.value/conus2.value)
+                    }
+                    var Ld
+                    if(D.value>25){
+                        Ld=20
+                    }
+                    else{
+                        Ld=10
+                    }
+                    L.innerText=Lc.value*1+Ld*2+3+5
+                    Lopr.innerText=Ltotal.innerText*1+Ld*2+3+5
+                }
+
+                function calcConus2(){
+                    conus.innerText="1:"+(Lc2.value/(Dmax2.value-Dmin2.value))
+                }
+
+                function calcAll(){
+                    calcConus()
+                    calcLc()
+                    calcL()
+                    calcConus2()
+                }
+
+                setEventHandlers(conus1,calcAll)
+                setEventHandlers(conus2,calcAll)
+                setEventHandlers(D,calcAll)
+                setEventHandlers(Ddu,calcAll)
+                setEventHandlers(Ddd,calcAll)
+                setEventHandlers(LE,calcAll)
+                setEventHandlers(Dmin,calcAll)
+                setEventHandlers(Dmax,calcAll)
+                setEventHandlers(Lc,calcAll)
+                setEventHandlers(Dmin2,calcAll)
+                setEventHandlers(Dmax2,calcAll)
+                setEventHandlers(Lc2,calcAll)
+                radio[0].onchange=chooseParam
+                radio[1].onchange=chooseParam
+                radio[2].onchange=chooseParam
+            }
+        </script>
+        <style>
+            input[type="text"]{
+                width: 75px;
+                font-family: Times New Roman;
+                font-size: 12pt;
+            }
+            div[name="divtitle"]{
+                width: 100%;
+                font-family: Times New Roman;
+                font-size: 14pt;
+                font-weight: bold;
+            }
+            td[name="degree"]{
+                width: 100px;
+            }
+            #spravtab td{
+                width: 120px;
+            }
+            #holetab{
+                border-spacing: 0px;
+            }
+            #holetab td{
+                border: 1px solid #000;
+            }            
+        </style>
+    </head>
+    <body>
+        <h2>Расчет конусных оправок</h2>
+        <table>
+            <tr>
+                <td>
+                    <table>
+                        <tr>
+                            <td colspan="3"><div name="divtitle">Конусность</div></td>
+                        </tr>
+                        <tr>
+                            <td><input type="text" id="conus1"></td>
+                            <td><div>:</div></td>
+                            <td><input type="text" id="conus2"></td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <table>
+                        <tr>
+                            <td colspan="3"><div name="divtitle">Угол</div></td>
+                        </tr>
+                        <tr>
+                            <td name="degree"><div>На сторону</div></td>
+                            <td name="degree"><div>Общий</div></td>
+                            <td name="degree"><div>Ед. изм.</div></td>
+                        </tr>
+                        <tr>
+                            <td name="degree"><span id="degHF"></span></td>
+                            <td name="degree"><span id="degFF"></span></td>
+                            <td name="degree"><div>град.</div></td>
+                        </tr>
+                        <tr>
+                            <td name="degree"><span id="degHI"></span></td>
+                            <td name="degree"><span id="degFI"></span></td>
+                            <td name="degree"><div>град.</div></td>
+                        </tr>
+                        <tr>
+                            <td name="degree"><span id="minH"></span></td>
+                            <td name="degree"><span id="minF"></span></td>
+                            <td name="degree"><div>мин.</div></td>
+                        </tr>
+                        <tr>
+                            <td name="degree"><span id="secH"></span></td>
+                            <td name="degree"><span id="secF"></span></td>
+                            <td name="degree"><div>сек.</div></td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <table id="holetab">
+                        <tr>
+                            <td colspan="3"><div name="divtitle">Диаметр и длина отверстия (E)</div></td>
+                        </tr>
+                        <tr>
+                            <td><input type="text" id="D"></td>
+                            <td>
+                                <table>
+                                    <tr>
+                                        <td><input type="text" id="Ddu"></td>
+                                    </tr>
+                                    <tr>
+                                        <td><input type="text" id="Ddd"></td>
+                                    </tr>
+                                </table>
+                            </td>
+                            <td><input type="text" id="LE"></td>
+                        </tr>
+                        <tr>
+                            <td colspan="3"><div name="divtitle">Запас длины конуса (C)</div></td>
+                            <td colspan="3"><div name="divtitle">Наибольшее перемещение (N)</div></td>
+                            <td colspan="3"><div name="divtitle">Длина заходной части (F)</div></td>
+                        </tr>
+                        <tr>
+                            <td colspan="3"><span id="LC"></span></td>
+                            <td colspan="3"><span id="LN"></span></td>
+                            <td colspan="3"><span id="LF"></span></td>
+                        </tr>
+                        <tr>
+                            <td colspan="3"><div name="divtitle">Общая длина конуса</div></td>
+                            <td colspan="3"><div name="divtitle">Общая длина оправки</div></td>
+                            <td colspan="3"><div name="divtitle">Максимальная длина оправки</div></td>
+                        </tr>
+                        <tr>
+                            <td colspan="3"><span id="Ltotal"></span></td>
+                            <td colspan="3"><span id="Lopr"></span></td>
+                            <td colspan="3"><span id="Lcmax"></span></td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <table>
+                        <tr>
+                            <td colspan="3"><div name="divtitle">Подбор размеров оправки</div></td>
+                        </tr>
+                        <tr>
+                            <td><div>Dmin</div></td>
+                            <td><input type="text" id="Dmin"></td>
+                            <td><input type="radio" name="radio"></td>
+                        </tr>
+                        <tr>
+                            <td><div>Dmax</div></td>
+                            <td><input type="text" id="Dmax"></td>
+                            <td><input type="radio" name="radio"></td>
+                            <td><span id="Dmaxp"></span></td>
+                        </tr>
+                        <tr>
+                            <td><div>Lcon</div></td>
+                            <td><input type="text" id="Lc"></td>
+                            <td><input type="radio" name="radio"></td>
+                        </tr>
+                        <tr>
+                            <td><div>L</div></td>
+                            <td><span id="L"></span></td>
+                            <td><span id="flex"></span></td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <table id="spravtab">
+                        <tr>
+                            <td colspan="4"><div name="divtitle">Для справки</div></td>
+                        </tr>
+                        <tr>
+                            <td><div>Конусность оправки</div></td>
+                            <td><div>1/500...1/3000</div></td>
+                            <td><div>1/3500...1/7000</div></td>
+                            <td><div>1/7500...1/10000</div></td>
+                        </tr>
+                        <tr>
+                            <td><div>Допуск на изготовление диаметра</div></td>
+                            <td><div>0,010</div></td>
+                            <td><div>0,005</div></td>
+                            <td><div>0,003</div></td>
+                        </tr>
+                        <tr>
+                            <td colspan="4"><div>При конусности от 1/500 выбирать конусность кратную 500</div></td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <table>
+                        <tr>
+                            <td colspan="2"><div name="divtitle">Определение конусности</div></td>
+                        </tr>
+                        <tr>
+                            <td><div>Dmin</div></td>
+                            <td><input type="text" id="Dmin2"></td>
+                        </tr>
+                        <tr>
+                            <td><div>Dmax</div></td>
+                            <td><input type="text" id="Dmax2"></td>
+                        </tr>
+                        <tr>
+                            <td><div>Lcon</div></td>
+                            <td><input type="text" id="Lc2"></td>
+                        </tr>
+                        <tr>
+                            <td><div>Конусность</div></td>
+                            <td><span id="conus"></span></td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </body>
+</html>
